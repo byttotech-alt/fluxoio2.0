@@ -45,8 +45,8 @@ export function useSegmentData<T = any>(segment: string, type: string) {
     mutationFn: async (newData: T) => {
       if (!user?.id) throw new Error('Usuário não autenticado');
 
-      const { data, error } = await supabase
-        .from('segment_records')
+      const { data, error } = await (supabase
+        .from('segment_records' as any) as any)
         .insert({
           profile_id: user.id,
           segment,
@@ -68,8 +68,8 @@ export function useSegmentData<T = any>(segment: string, type: string) {
     mutationFn: async ({ id, newData }: { id: string; newData: T }) => {
       if (!user?.id) throw new Error('Usuário não autenticado');
 
-      const { data, error } = await supabase
-        .from('segment_records')
+      const { data, error } = await (supabase
+        .from('segment_records' as any) as any)
         .update({
           data: newData,
           updated_at: new Date().toISOString(),

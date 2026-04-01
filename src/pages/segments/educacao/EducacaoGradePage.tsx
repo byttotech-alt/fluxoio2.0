@@ -19,6 +19,7 @@ type GradeHoraria = {
 
 type Turma = {
   name: string;
+  shift?: string;
 };
 
 const DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];

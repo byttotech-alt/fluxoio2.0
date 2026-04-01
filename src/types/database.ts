@@ -3,6 +3,34 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export interface Database {
   public: {
     Tables: {
+      segment_records: {
+        Row: {
+          id: string;
+          profile_id: string;
+          segment: string;
+          type: string;
+          data: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          profile_id: string;
+          segment: string;
+          type: string;
+          data?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          profile_id?: string;
+          segment?: string;
+          type?: string;
+          data?: Json;
+          updated_at?: string;
+        };
+      };
       profiles: {
         Row: {
           id: string;
@@ -583,6 +611,7 @@ export interface Database {
           new_data?: Json | null;
         };
       };
+
     };
   };
 }
@@ -605,3 +634,5 @@ export type Notification = Database['public']['Tables']['notifications']['Row'];
 export type Goal = Database['public']['Tables']['goals']['Row'];
 export type WikiPage = Database['public']['Tables']['wiki_pages']['Row'];
 export type AuditLog = Database['public']['Tables']['audit_logs']['Row'];
+export type SegmentRecord = Database['public']['Tables']['segment_records']['Row'];
+
