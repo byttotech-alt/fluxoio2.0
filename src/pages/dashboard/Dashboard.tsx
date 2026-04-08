@@ -7,13 +7,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useThemeStore } from '@/store';
 import { getGreeting, formatCurrency } from '@/lib/utils';
+import { isFeatureAvailable } from '@/lib/planUtils';
 import { LineChart, Line, AreaChart, Area, PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 // Mock data for demonstration
 const revenueData = [
-  { month: 'Out', value: 18500 }, { month: 'Nov', value: 22300 },
-  { month: 'Dez', value: 19800 }, { month: 'Jan', value: 25600 },
-  { month: 'Fev', value: 28900 }, { month: 'Mar', value: 32400 },
+  { month: 'Out', value: 45000 }, { month: 'Nov', value: 52000 },
+  { month: 'Dez', value: 48000 }, { month: 'Jan', value: 61000 },
+  { month: 'Fev', value: 68000 }, { month: 'Mar', value: 82500 },
 ];
 
 const categoryData = [
@@ -60,15 +61,16 @@ export default function Dashboard() {
   const { user } = useAuth();
   const { profile } = useProfile(user?.id);
   const { accentPrimary, accentSecondary } = useThemeStore();
+  const isAdvancedBIAvailable = isFeatureAvailable('advancedBI', profile?.plan);
   const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Usuário';
 
   const kpis = [
-    { label: 'Receita do Mês', value: formatCurrency(32400), change: 12.1, trend: 'up' as const, icon: DollarSign },
-    { label: 'Clientes Ativos', value: '184', change: 8.5, trend: 'up' as const, icon: Users },
-    { label: 'Agendamentos Hoje', value: '12', change: -3.2, trend: 'down' as const, icon: CalendarDays },
-    { label: 'Tarefas Pendentes', value: '23', change: -15.0, trend: 'down' as const, icon: CheckSquare },
-    { label: 'Ticket Médio', value: formatCurrency(176), change: 5.3, trend: 'up' as const, icon: TrendingUp },
-    { label: 'Taxa de Conversão', value: '68%', change: 2.1, trend: 'up' as const, icon: TrendingUp },
+    { label: 'Receita do Mês', value: formatCurrency(124500.00), change: 12.1, trend: 'up' as const, icon: DollarSign },
+    { label: 'Clientes Ativos', value: '1.240', change: 8.5, trend: 'up' as const, icon: Users },
+    { label: 'Agendamentos Hoje', value: '42', change: -3.2, trend: 'down' as const, icon: CalendarDays },
+    { label: 'Tarefas Pendentes', value: '12', change: -15.0, trend: 'down' as const, icon: CheckSquare },
+    { label: 'Ticket Médio', value: formatCurrency(1450.00), change: 5.3, trend: 'up' as const, icon: TrendingUp },
+    { label: 'Taxa de Conversão', value: '18.5%', change: 2.1, trend: 'up' as const, icon: TrendingUp },
   ];
 
   const containerVariants = {
@@ -105,9 +107,8 @@ export default function Dashboard() {
                 style={{ backgroundColor: `${accentPrimary}15` }}>
                 <kpi.icon className="w-4 h-4" style={{ color: accentPrimary }} />
               </div>
-              <span className={`flex items-center gap-0.5 text-xs font-semibold ${
-                kpi.trend === 'up' ? 'text-emerald-500' : 'text-red-500'
-              }`}>
+              <span className={`flex items-center gap-0.5 text-xs font-semibold ${kpi.trend === 'up' ? 'text-emerald-500' : 'text-red-500'
+                }`}>
                 {kpi.trend === 'up' ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                 {Math.abs(kpi.change)}%
               </span>
@@ -153,49 +154,83 @@ export default function Dashboard() {
           </div>
         </motion.div>
 
-        {/* Donut Chart */}
-        <motion.div variants={itemVariants} className="glass-card p-6">
-          <h3 className="font-semibold mb-4">Receita por Categoria</h3>
-          <div className="h-48">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={categoryData} cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={4} dataKey="value">
-                  {categoryData.map((entry, i) => (
-                    <Cell key={i} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--card))', border: '1px solid rgb(var(--border))', borderRadius: '12px', fontSize: '12px', color: 'rgb(var(--foreground))' }} itemStyle={{ color: 'rgb(var(--foreground))' }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="grid grid-cols-2 gap-2 mt-2">
-            {categoryData.map(cat => (
-              <div key={cat.name} className="flex items-center gap-2 text-xs">
-                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat.color }} />
-                <span className="text-[rgb(var(--muted-foreground))]">{cat.name}</span>
-                <span className="font-semibold ml-auto">{cat.value}%</span>
+        {/* Donut Chart - Advanced BI (Locked for Free) */}
+        <motion.div variants={itemVariants} className="glass-card p-6 relative overflow-hidden group">
+          <h3 className="font-semibold mb-4 text-[rgb(var(--foreground))]">Receita por Categoria</h3>
+          {!isAdvancedBIAvailable && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[rgb(var(--card))]/60 backdrop-blur-md p-6 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-amber-500/20 flex items-center justify-center mb-4">
+                <TrendingUp className="w-6 h-6 text-amber-500" />
               </div>
-            ))}
+              <p className="text-sm font-bold mb-1">Módulo BI Avançado</p>
+              <p className="text-[10px] text-[rgb(var(--muted-foreground))] mb-4">Disponível apenas no Plano Pro</p>
+              <button 
+                onClick={() => window.location.hash = '#/settings/billing'}
+                className="px-4 py-1.5 rounded-lg text-xs font-bold text-white accent-gradient shadow-lg cursor-pointer"
+              >
+                Upgrade Agora
+              </button>
+            </div>
+          )}
+          <div className={!isAdvancedBIAvailable ? 'opacity-20 blur-[2px] pointer-events-none transition-all' : ''}>
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={categoryData} cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={4} dataKey="value">
+                    {categoryData.map((entry, i) => (
+                      <Cell key={i} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--card))', border: '1px solid rgb(var(--border))', borderRadius: '12px', fontSize: '12px', color: 'rgb(var(--foreground))' }} itemStyle={{ color: 'rgb(var(--foreground))' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="grid grid-cols-2 gap-2 mt-2">
+              {categoryData.map(cat => (
+                <div key={cat.name} className="flex items-center gap-2 text-xs">
+                  <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat.color }} />
+                  <span className="text-[rgb(var(--muted-foreground))]">{cat.name}</span>
+                  <span className="font-semibold ml-auto">{cat.value}%</span>
+                </div>
+              ))}
+            </div>
           </div>
         </motion.div>
       </div>
 
       {/* Cash Flow + Recent Transactions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Bar Chart */}
-        <motion.div variants={itemVariants} className="glass-card p-6">
-          <h3 className="font-semibold mb-4">Entradas x Saídas</h3>
-          <div className="h-56">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={cashFlowData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
-                <XAxis dataKey="month" stroke="rgb(148,163,184)" fontSize={12} />
-                <YAxis stroke="rgb(148,163,184)" fontSize={12} tickFormatter={(v) => `${v / 1000}k`} />
-                <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--card))', border: '1px solid rgb(var(--border))', borderRadius: '12px', fontSize: '12px', color: 'rgb(var(--foreground))' }} itemStyle={{ color: 'rgb(var(--foreground))' }} />
-                <Bar dataKey="entrada" fill={accentPrimary} radius={[4, 4, 0, 0]} name="Entradas" />
-                <Bar dataKey="saida" fill="#EF4444" radius={[4, 4, 0, 0]} name="Saídas" opacity={0.7} />
-              </BarChart>
-            </ResponsiveContainer>
+        {/* Bar Chart - Advanced BI (Locked for Free) */}
+        <motion.div variants={itemVariants} className="glass-card p-6 relative overflow-hidden group">
+          <h3 className="font-semibold mb-4 text-[rgb(var(--foreground))]">Entradas x Saídas</h3>
+          {!isAdvancedBIAvailable && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[rgb(var(--card))]/60 backdrop-blur-md p-6 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-amber-500/20 flex items-center justify-center mb-4">
+                <DollarSign className="w-6 h-6 text-amber-500" />
+              </div>
+              <p className="text-sm font-bold mb-1">Fluxo de Caixa Detalhado</p>
+              <p className="text-[10px] text-[rgb(var(--muted-foreground))] mb-4">Disponível apenas no Plano Pro</p>
+              <button 
+                onClick={() => window.location.hash = '#/settings/billing'}
+                className="px-4 py-1.5 rounded-lg text-xs font-bold text-white accent-gradient shadow-lg cursor-pointer"
+              >
+                Liberar Agora
+              </button>
+            </div>
+          )}
+          <div className={!isAdvancedBIAvailable ? 'opacity-20 blur-[2px] pointer-events-none transition-all' : ''}>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={cashFlowData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
+                  <XAxis dataKey="month" stroke="rgb(148,163,184)" fontSize={12} />
+                  <YAxis stroke="rgb(148,163,184)" fontSize={12} tickFormatter={(v) => `${v / 1000}k`} />
+                  <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--card))', border: '1px solid rgb(var(--border))', borderRadius: '12px', fontSize: '12px', color: 'rgb(var(--foreground))' }} itemStyle={{ color: 'rgb(var(--foreground))' }} />
+                  <Bar dataKey="entrada" fill={accentPrimary} radius={[4, 4, 0, 0]} name="Entradas" />
+                  <Bar dataKey="saida" fill="#EF4444" radius={[4, 4, 0, 0]} name="Saídas" opacity={0.7} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </motion.div>
 
@@ -206,9 +241,8 @@ export default function Dashboard() {
             {recentTransactions.map(tx => (
               <div key={tx.id} className="flex items-center justify-between py-2 border-b border-[rgb(var(--border))]/50 last:border-0">
                 <div className="flex items-center gap-3">
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                    tx.type === 'receita' ? 'bg-emerald-500/10' : 'bg-red-500/10'
-                  }`}>
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${tx.type === 'receita' ? 'bg-emerald-500/10' : 'bg-red-500/10'
+                    }`}>
                     {tx.type === 'receita'
                       ? <ArrowUpRight className="w-4 h-4 text-emerald-500" />
                       : <ArrowDownRight className="w-4 h-4 text-red-500" />
@@ -223,9 +257,8 @@ export default function Dashboard() {
                   <p className={`text-sm font-semibold ${tx.amount > 0 ? 'text-emerald-500' : 'text-red-500'}`}>
                     {tx.amount > 0 ? '+' : ''}{formatCurrency(tx.amount)}
                   </p>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
-                    tx.status === 'pago' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'
-                  }`}>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${tx.status === 'pago' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'
+                    }`}>
                     {tx.status}
                   </span>
                 </div>

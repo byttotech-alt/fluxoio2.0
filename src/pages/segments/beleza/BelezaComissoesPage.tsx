@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, BadgeDollarSign, Save, RefreshCcw, TrendingUp } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { formatCurrency } from '@/lib/utils';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
@@ -15,10 +17,12 @@ type Comissao = {
 
 export function BelezaComissoesPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const { records, isLoading, updateRecord } = useSegmentData<Comissao>('beleza', 'comissoes');
+  const { records, isLoading, updateRecord } = useSegmentData<Comissao>('beleza', 'comissoes', profile?.id);
 
   const filtered = records.filter(p => 
     p.data.professionalName.toLowerCase().includes(searchTerm.toLowerCase()) || 

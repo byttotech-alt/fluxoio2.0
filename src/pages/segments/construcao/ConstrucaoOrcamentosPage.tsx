@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit2, Trash2, FileText, CheckCircle, XCircle, Timer, FileDown, DollarSign } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { formatCurrency } from '@/lib/utils';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
@@ -22,11 +24,13 @@ type Orcamento = {
 
 export function ConstrucaoOrcamentosPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Orcamento>('construcao', 'orcamentos');
+  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Orcamento>('construcao', 'orcamentos', profile?.id);
 
   const [formData, setFormData] = useState<Orcamento>({
     title: '',

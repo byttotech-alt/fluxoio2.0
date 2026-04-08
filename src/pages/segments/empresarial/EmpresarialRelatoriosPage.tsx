@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { BarChart3, TrendingUp, Users, FileText, Download, Filter, Building2, Wallet } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { formatCurrency } from '@/lib/utils';
 import { useSegmentData } from '@/hooks/useSegmentData';
 
@@ -14,11 +16,13 @@ type Activity = {
 
 export function EmpresarialRelatoriosPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   
   // Data for KPIs
-  const { records: colaboradores } = useSegmentData('empresarial', 'colaboradores');
-  const { records: contratos } = useSegmentData<any>('empresarial', 'contratos');
-  const { records: departamentos } = useSegmentData<any>('empresarial', 'departamentos');
+  const { records: colaboradores } = useSegmentData('empresarial', 'colaboradores', profile?.id);
+  const { records: contratos } = useSegmentData<any>('empresarial', 'contratos', profile?.id);
+  const { records: departamentos } = useSegmentData<any>('empresarial', 'departamentos', profile?.id);
 
   const totalContratos = contratos.reduce((acc, c) => acc + (c.data.value || 0), 0);
   const activeColaboradores = colaboradores.filter(c => (c.data as any).status === 'ativo').length;

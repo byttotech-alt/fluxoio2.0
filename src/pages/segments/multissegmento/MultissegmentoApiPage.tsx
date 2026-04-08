@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Trash2, Key, Globe, Code2, Copy, RefreshCw, Layers, ShieldCheck, HelpCircle, Terminal } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -14,10 +16,12 @@ type ApiKey = {
 
 export function MultissegmentoApiPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const { records, isLoading, addRecord, deleteRecord } = useSegmentData<ApiKey>('multissegmento', 'api_keys');
+  const { records, isLoading, addRecord, deleteRecord } = useSegmentData<ApiKey>('multissegmento', 'api_keys', profile?.id);
 
   const [formData, setFormData] = useState<ApiKey>({
     name: '',

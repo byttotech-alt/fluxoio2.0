@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit2, Trash2, GraduationCap, Users, Clock, BookOpen, CheckCircle2, XCircle } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -15,11 +17,13 @@ type Turma = {
 
 export function EducacaoTurmasPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Turma>('educacao', 'turmas');
+  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Turma>('educacao', 'turmas', profile?.id);
 
   const [formData, setFormData] = useState<Turma>({
     name: '',

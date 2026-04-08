@@ -1,11 +1,13 @@
 import { useEffect, useState, useCallback } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import type { Profile } from '@/types/database';
 
 interface AuthState {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  profile: Profile | null;
 }
 
 export function useAuth() {
@@ -13,25 +15,43 @@ export function useAuth() {
     user: null,
     session: null,
     loading: true,
+    profile: null,
   });
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    const fetchProfile = async (userId: string) => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+      return data as unknown as Profile;
+    };
+
+    const updateState = async (session: Session | null) => {
+      const user = session?.user ?? null;
+      let profile = null;
+      
+      if (user) {
+        profile = await fetchProfile(user.id);
+      }
+
       setState({
-        user: session?.user ?? null,
+        user,
         session,
         loading: false,
+        profile,
       });
+    };
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      updateState(session);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setState({
-        user: session?.user ?? null,
-        session,
-        loading: false,
-      });
+      updateState(session);
     });
 
     return () => subscription.unsubscribe();

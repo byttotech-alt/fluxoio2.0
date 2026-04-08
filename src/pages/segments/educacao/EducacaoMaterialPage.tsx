@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit2, Trash2, BookOpen, FileText, Video, Link as LinkIcon, Download, ExternalLink, Filter } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -20,12 +22,14 @@ type Turma = {
 
 export function EducacaoMaterialPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const { records: materials, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<MaterialDidatico>('educacao', 'materiais_didaticos');
-  const { records: turmas } = useSegmentData<Turma>('educacao', 'turmas');
+  const { records: materials, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<MaterialDidatico>('educacao', 'materiais_didaticos', profile?.id);
+  const { records: turmas } = useSegmentData<Turma>('educacao', 'turmas', profile?.id);
 
   const [formData, setFormData] = useState<MaterialDidatico>({
     title: '',

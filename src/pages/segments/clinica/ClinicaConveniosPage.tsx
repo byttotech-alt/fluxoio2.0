@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit2, Trash2, CheckCircle2, XCircle, ShieldCheck } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -15,11 +17,13 @@ type Convenio = {
 
 export function ClinicaConveniosPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Convenio>('clinica', 'convenios');
+  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Convenio>('clinica', 'convenios', profile?.id);
 
   const [formData, setFormData] = useState<Convenio>({
     planName: '',

@@ -12,43 +12,43 @@ export type SegmentRecord<T = any> = {
   updated_at: string;
 };
 
-export function useSegmentData<T = any>(segment: string, type: string) {
+export function useSegmentData<T = any>(segment: string, type: string, profileId?: string) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-
-  const queryKey = ['segment_records', segment, type, user?.id];
+  const effectiveId = profileId !== undefined ? profileId : user?.id;
+  
+  // NOME DA TABELA SEM ESPAÇOS - segment_records
+  const TABLE_NAME = 'segment_records';
+  
+  const queryKey = [TABLE_NAME, segment, type, effectiveId];
 
   const { data: records = [], isLoading, error } = useQuery({
     queryKey,
     queryFn: async () => {
-      if (!user?.id) return [];
-
+      if (!effectiveId) return [];
       const { data, error } = await supabase
-        .from('segment_records')
+        .from(TABLE_NAME)
         .select('*')
-        .eq('profile_id', user.id)
+        .eq('profile_id', effectiveId)
         .eq('segment', segment)
         .eq('type', type)
         .order('created_at', { ascending: false });
 
       if (error) {
-        console.error(`Erro ao buscar dados do segmento ${segment}/${type}:`, error);
+        console.error(`[useSegmentData] Erro ao buscar:`, error);
         throw error;
       }
-
       return data as SegmentRecord<T>[];
     },
-    enabled: !!user?.id,
+    enabled: !!effectiveId,
   });
 
   const addRecord = useMutation({
     mutationFn: async (newData: T) => {
-      if (!user?.id) throw new Error('Usuário não autenticado');
-
-      const { data, error } = await (supabase
-        .from('segment_records' as any) as any)
+      if (!effectiveId) throw new Error('Usuário não autenticado');
+      const { data, error } = await (supabase.from(TABLE_NAME as any) as any)
         .insert({
-          profile_id: user.id,
+          profile_id: effectiveId,
           segment,
           type,
           data: newData,
@@ -56,7 +56,10 @@ export function useSegmentData<T = any>(segment: string, type: string) {
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error(`[useSegmentData] Erro ao ADICIONAR:`, error);
+        throw error;
+      }
       return data as SegmentRecord<T>;
     },
     onSuccess: () => {
@@ -66,20 +69,21 @@ export function useSegmentData<T = any>(segment: string, type: string) {
 
   const updateRecord = useMutation({
     mutationFn: async ({ id, newData }: { id: string; newData: T }) => {
-      if (!user?.id) throw new Error('Usuário não autenticado');
-
-      const { data, error } = await (supabase
-        .from('segment_records' as any) as any)
+      if (!effectiveId) throw new Error('Usuário não autenticado');
+      const { data, error } = await (supabase.from(TABLE_NAME as any) as any)
         .update({
           data: newData,
           updated_at: new Date().toISOString(),
         })
         .eq('id', id)
-        .eq('profile_id', user.id)
+        .eq('profile_id', effectiveId)
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error(`[useSegmentData] Erro ao ATUALIZAR:`, error);
+        throw error;
+      }
       return data as SegmentRecord<T>;
     },
     onSuccess: () => {
@@ -89,15 +93,17 @@ export function useSegmentData<T = any>(segment: string, type: string) {
 
   const deleteRecord = useMutation({
     mutationFn: async (id: string) => {
-      if (!user?.id) throw new Error('Usuário não autenticado');
-
+      if (!effectiveId) throw new Error('Usuário não autenticado');
       const { error } = await supabase
-        .from('segment_records')
+        .from(TABLE_NAME)
         .delete()
         .eq('id', id)
-        .eq('profile_id', user.id);
+        .eq('profile_id', effectiveId);
 
-      if (error) throw error;
+      if (error) {
+        console.error(`[useSegmentData] Erro ao DELETAR:`, error);
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });

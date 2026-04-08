@@ -85,6 +85,12 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  button,
+  [role="button"],
+  .cursor-pointer {
+    cursor: pointer;
+  }
 }
 
 @layer components {
@@ -109,7 +115,7 @@
   }
 
   .sidebar-gradient {
-    background: linear-gradient(180deg, #1A1D2E 0%, #151726 100%);
+    background: linear-gradient(180deg, #000000 0%, #000000 100%);
   }
 
   .kpi-card {
@@ -148,14 +154,29 @@
   }
 
   @keyframes pulse-soft {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
+
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.7;
+    }
   }
 
   @keyframes gradient-shift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    0% {
+      background-position: 0% 50%;
+    }
+
+    50% {
+      background-position: 100% 50%;
+    }
+
+    100% {
+      background-position: 0% 50%;
+    }
   }
 
   .animate-gradient {

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit2, Trash2, Sparkles, Clock, DollarSign } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { formatCurrency } from '@/lib/utils';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
@@ -15,11 +17,13 @@ type Servico = {
 
 export function BelezaServicosPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Servico>('beleza', 'servicos');
+  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Servico>('beleza', 'servicos', profile?.id);
 
   const [formData, setFormData] = useState<Servico>({
     name: '',

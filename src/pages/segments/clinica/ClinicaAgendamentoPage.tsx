@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Save, CalendarHeart, Settings, Bell, Clock } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -14,9 +16,11 @@ type AgendamentoConfig = {
 
 export function ClinicaAgendamentoPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   
   // Single settings mapping
-  const { records, isLoading, addRecord, updateRecord, isAdding, isUpdating } = useSegmentData<AgendamentoConfig>('clinica', 'config_agendamento');
+  const { records, isLoading, addRecord, updateRecord, isAdding, isUpdating } = useSegmentData<AgendamentoConfig>('clinica', 'config_agendamento', profile?.id);
   
   const [config, setConfig] = useState<AgendamentoConfig>({
     durationMinutes: 30,

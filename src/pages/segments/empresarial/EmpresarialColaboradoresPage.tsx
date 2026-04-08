@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit2, Trash2, UsersRound, Building2, Briefcase, Calendar, MoreHorizontal, UserCheck, UserX, UserPlus } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -20,12 +22,14 @@ type Departamento = {
 
 export function EmpresarialColaboradoresPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const { records: colaboradores, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Colaborador>('empresarial', 'colaboradores');
-  const { records: departamentos } = useSegmentData<Departamento>('empresarial', 'departamentos');
+  const { records: colaboradores, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Colaborador>('empresarial', 'colaboradores', profile?.id);
+  const { records: departamentos } = useSegmentData<Departamento>('empresarial', 'departamentos', profile?.id);
 
   const [formData, setFormData] = useState<Colaborador>({
     name: '',

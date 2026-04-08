@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Save, MapPin, DollarSign, Clock, Map } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -48,9 +50,11 @@ const DAYS_OF_WEEK = [
 
 export function ConfeitariaDeliveryPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   
   // We fetch a specific 'config_delivery' record
-  const { records, isLoading, addRecord, updateRecord, isAdding, isUpdating } = useSegmentData<DeliveryConfig>('confeitaria', 'config_delivery');
+  const { records, isLoading, addRecord, updateRecord, isAdding, isUpdating } = useSegmentData<DeliveryConfig>('confeitaria', 'config_delivery', profile?.id);
   
   const [config, setConfig] = useState<DeliveryConfig>({
     radiusKm: 15,

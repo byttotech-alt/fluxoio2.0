@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit2, Trash2, Handshake, Phone, Mail, Building2, Globe } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -16,11 +18,13 @@ type Fornecedor = {
 
 export function VarejoFornecedoresPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setSearchModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Fornecedor>('varejo', 'fornecedores');
+  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Fornecedor>('varejo', 'fornecedores', profile?.id);
 
   const [formData, setFormData] = useState<Fornecedor>({
     companyName: '',

@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Save, Star, Users, History, Settings, TrendingUp, Search } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -19,12 +21,14 @@ type ClientPoints = {
 
 export function BelezaFidelidadePage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   
   // 1. Fidelidade Settings
-  const { records: configRecords, isLoading: isLoadingConfig, addRecord: addConfig, updateRecord: updateConfig, isAdding: isAddingConfig, isUpdating: isUpdatingConfig } = useSegmentData<FidelidadeConfig>('beleza', 'config_fidelidade');
+  const { records: configRecords, isLoading: isLoadingConfig, addRecord: addConfig, updateRecord: updateConfig, isAdding: isAddingConfig, isUpdating: isUpdatingConfig } = useSegmentData<FidelidadeConfig>('beleza', 'config_fidelidade', profile?.id);
   
   // 2. Client Points Records
-  const { records: clientRecords, isLoading: isLoadingClients } = useSegmentData<ClientPoints>('beleza', 'cliente_pontos');
+  const { records: clientRecords, isLoading: isLoadingClients } = useSegmentData<ClientPoints>('beleza', 'cliente_pontos', profile?.id);
 
   const [config, setConfig] = useState<FidelidadeConfig>({
     pointsPerReal: 1,

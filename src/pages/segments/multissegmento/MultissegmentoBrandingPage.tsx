@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Save, Palette, Globe, Layout, Image as ImageIcon, CheckCircle2, Monitor, Smartphone, Tablet } from 'lucide-react';
+import { Palette, Globe, Layout, Image as ImageIcon, CheckCircle2, Monitor, Smartphone, Tablet, Save } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -15,8 +17,10 @@ type BrandingConfig = {
 
 export function MultissegmentoBrandingPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   
-  const { records, isLoading, addRecord, updateRecord, isAdding, isUpdating } = useSegmentData<BrandingConfig>('multissegmento', 'branding');
+  const { records, isLoading, addRecord, updateRecord, isAdding, isUpdating } = useSegmentData<BrandingConfig>('multissegmento', 'branding', profile?.id);
 
   const [config, setConfig] = useState<BrandingConfig>({
     appName: 'Fluxio SaaS',

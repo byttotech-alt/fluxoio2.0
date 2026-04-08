@@ -2,6 +2,8 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, ShoppingCart, Trash2, Plus, Minus, CreditCard, Banknote, QrCode, ScanLine, X } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { formatCurrency } from '@/lib/utils';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
@@ -23,11 +25,13 @@ type CartItem = {
 
 export function VarejoPdvPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<'dinheiro' | 'cartao' | 'pix' | null>(null);
 
-  const { records: products, isLoading } = useSegmentData<VarejoProduto>('varejo', 'produtos');
+  const { records: products, isLoading } = useSegmentData<VarejoProduto>('varejo', 'produtos', profile?.id);
 
   const filteredProducts = products.filter(p => 
     p.data.name.toLowerCase().includes(searchTerm.toLowerCase()) || 

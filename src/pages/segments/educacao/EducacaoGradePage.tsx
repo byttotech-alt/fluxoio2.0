@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { CalendarDays, Save, BookOpen, Clock, Layers, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -27,10 +29,12 @@ const PERIODS = ['1º Tempo', '2º Tempo', 'Intervalo', '3º Tempo', '4º Tempo'
 
 export function EducacaoGradePage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [selectedTurma, setSelectedTurma] = useState('');
   
-  const { records: gradeRecords, isLoading: isLoadingGrades, addRecord, updateRecord, isAdding, isUpdating } = useSegmentData<GradeHoraria>('educacao', 'grade_horaria');
-  const { records: turmaRecords } = useSegmentData<Turma>('educacao', 'turmas');
+  const { records: gradeRecords, isLoading: isLoadingGrades, addRecord, updateRecord, isAdding, isUpdating } = useSegmentData<GradeHoraria>('educacao', 'grade_horaria', profile?.id);
+  const { records: turmaRecords } = useSegmentData<Turma>('educacao', 'turmas', profile?.id);
 
   const [currentGrade, setCurrentGrade] = useState<GradeHoraria>({
     className: '',

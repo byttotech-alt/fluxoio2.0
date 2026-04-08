@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit2, Trash2, Tag, Calendar, Percent, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -16,11 +18,13 @@ type Promocao = {
 
 export function VarejoPromocoesPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Promocao>('varejo', 'promocoes');
+  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Promocao>('varejo', 'promocoes', profile?.id);
 
   const [formData, setFormData] = useState<Promocao>({
     name: '',

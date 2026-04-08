@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, ShieldAlert, ShieldCheck, User, Search, Edit2, Trash2, Plus, Mail, Lock } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -18,11 +20,13 @@ const AVAILABLE_SEGMENTS = [
 
 export function MultissegmentoPermissoesPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Permissao>('multissegmento', 'permissoes');
+  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Permissao>('multissegmento', 'permissoes', profile?.id);
 
   const [formData, setFormData] = useState<Permissao>({
     userEmail: '',

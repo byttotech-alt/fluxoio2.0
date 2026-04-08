@@ -61,16 +61,18 @@ export default function OnboardingWizard() {
   const update = (partial: Partial<OnboardingData>) => setData(prev => ({ ...prev, ...partial }));
 
   const toggleSegment = (id: string) => {
-    const segments = data.segments.includes(id)
-      ? data.segments.filter(s => s !== id)
-      : [...data.segments, id];
+    const isSelected = data.segments.includes(id);
+    // On Free plan (onboarding), we only allow 1 segment. 
+    // Clicking a new one REPLACES the current one.
+    const segments = isSelected ? [] : [id];
+    
     update({ segments });
+    
     if (segments.length > 0) {
-      const lastSeg = segments[segments.length - 1];
-      const theme = SEGMENT_THEMES[lastSeg];
+      const theme = SEGMENT_THEMES[id];
       if (theme) {
         setAccentColors(theme.primaryColor, theme.secondaryColor);
-        applySegmentTheme(lastSeg);
+        applySegmentTheme(id);
       }
     }
   };
@@ -229,12 +231,10 @@ export default function OnboardingWizard() {
                 <div>
                   <h2 className="text-2xl font-bold mb-2">Segmento de Atuação</h2>
                   <p className="text-[rgb(var(--muted-foreground))] mb-8">
-                    Selecione os segmentos do seu negócio. {data.segments.length > 0 && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ml-2"
-                        style={{ backgroundColor: `${accentPrimary}20`, color: accentPrimary }}>
-                        {data.segments.length} selecionado(s)
-                      </span>
-                    )}
+                    Selecione o segmento principal do seu negócio. 
+                    <span className="block mt-1 text-[10px] font-bold text-amber-500 uppercase tracking-wider">
+                      ⚠️ Atenção: Esta escolha é permanente no plano Free.
+                    </span>
                   </p>
                   <div className="grid grid-cols-2 gap-3">
                     {Object.values(SEGMENT_THEMES).map(seg => {
@@ -408,8 +408,9 @@ export default function OnboardingWizard() {
             </button>
             {currentStep < 4 ? (
               <button onClick={next}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white accent-gradient hover:opacity-90 transition-opacity">
-                Próximo <ArrowRight className="w-4 h-4" />
+                disabled={currentStep === 2 && data.segments.length === 0}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white accent-gradient hover:opacity-90 transition-opacity disabled:opacity-50">
+                {currentStep === 2 && data.segments.length === 0 ? 'Escolha um segmento' : 'Próximo'} <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
               <button onClick={handleFinish} disabled={isSubmitting}

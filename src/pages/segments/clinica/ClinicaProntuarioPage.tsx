@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Save, Search, User, FileHeart, Activity, AlertTriangle, Pill } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
@@ -21,13 +23,15 @@ type ProntuarioData = {
 
 export function ClinicaProntuarioPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [patients, setPatients] = useState<ContactInfo[]>([]);
   const [selectedPatientId, setSelectedPatientId] = useState<string>('');
   const [isLoadingPatients, setIsLoadingPatients] = useState(true);
 
   // Cada registro de Prontuário será indexado com type='prontuario_<patient_id>'
   // No useSegmentData usariamos o segment_records. Onde 'segment' = 'clinica', 'type' = `prontuario_${selectedPatientId}`
-  const { records, isLoading: isLoadingRecord, addRecord, updateRecord } = useSegmentData<ProntuarioData>('clinica', `prontuario_${selectedPatientId}`);
+  const { records, isLoading: isLoadingRecord, addRecord, updateRecord } = useSegmentData<ProntuarioData>('clinica', `prontuario_${selectedPatientId}`, profile?.id);
 
   const [prontuario, setProntuario] = useState<ProntuarioData>({
     anamnese: '',

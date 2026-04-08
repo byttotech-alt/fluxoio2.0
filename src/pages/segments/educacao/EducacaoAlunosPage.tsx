@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit2, Trash2, UserRound, GraduationCap, Phone, Hash, UserCircle } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
 
@@ -20,12 +22,14 @@ type Turma = {
 
 export function EducacaoAlunosPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const { records: alunos, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Aluno>('educacao', 'alunos');
-  const { records: turmas } = useSegmentData<Turma>('educacao', 'turmas');
+  const { records: alunos, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Aluno>('educacao', 'alunos', profile?.id);
+  const { records: turmas } = useSegmentData<Turma>('educacao', 'turmas', profile?.id);
 
   const [formData, setFormData] = useState<Aluno>({
     name: '',

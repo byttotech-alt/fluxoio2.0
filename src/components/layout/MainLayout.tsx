@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { CommandPalette } from './CommandPalette';
+import { AIChat } from '../AIChat';
 import { useUIStore } from '@/store';
 
 export function MainLayout() {
@@ -28,6 +29,7 @@ export function MainLayout() {
         </main>
       </motion.div>
       <CommandPalette />
+      <AIChat />
     </div>
   );
 }

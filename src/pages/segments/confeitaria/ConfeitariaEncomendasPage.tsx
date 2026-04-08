@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Filter, CalendarDays, CheckCircle2, CircleDashed, CheckCircle, Package, Edit2, Trash2 } from 'lucide-react';
 import { useThemeStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
 import { formatCurrency } from '@/lib/utils';
 import { useSegmentData } from '@/hooks/useSegmentData';
 import { toast } from 'sonner';
@@ -16,12 +18,14 @@ type Encomenda = {
 
 export function ConfeitariaEncomendasPage() {
   const { accentPrimary } = useThemeStore();
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Encomenda>('confeitaria', 'encomendas');
+  const { records, isLoading, addRecord, updateRecord, deleteRecord } = useSegmentData<Encomenda>('confeitaria', 'encomendas', profile?.id);
 
   const [formData, setFormData] = useState<Encomenda>({
     clientName: '',

@@ -109,10 +109,13 @@ export function Sidebar() {
       {/* Logo */}
       <div className="flex items-center gap-3 px-[16px] py-[20px] border-b border-white/5">
         <div
-          className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-          style={{ background: `linear-gradient(135deg, ${accentPrimary}, ${accentSecondary})` }}
+          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-white shadow-lg border border-white/20 overflow-hidden"
         >
-          <Sparkles className="w-5 h-5 text-white" />
+          <img 
+            src={profile?.logo_url || "https://cdn.discordapp.com/attachments/1391604221576609865/1489085642154446898/Logo_abstrato_com_brilho_e_gradientes.png?ex=69cf2292&is=69cdd112&hm=647798dd9deb74834d9c124b5bfcaf8c5f45057b4b93d631c2398a8a59d647c1"} 
+            alt="Fluxoio" 
+            className="w-full h-full object-contain"
+          />
         </div>
         <AnimatePresence>
           {!sidebarCollapsed && (
@@ -126,7 +129,7 @@ export function Sidebar() {
                 className="text-lg font-bold bg-clip-text text-transparent"
                 style={{ backgroundImage: `linear-gradient(135deg, ${accentPrimary}, ${accentSecondary})` }}
               >
-                Fluxio
+                Fluxoio
               </h1>
             </motion.div>
           )}
@@ -144,7 +147,20 @@ export function Sidebar() {
           >
             <div className="flex items-center gap-2">
               <Building2 className="w-4 h-4 text-slate-400" />
-              <span className="text-xs text-slate-300 font-medium truncate">{companyName}</span>
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs text-slate-300 font-medium truncate">{companyName}</span>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className={`text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded ${
+                    planLabel.toLowerCase() === 'pro' 
+                      ? 'bg-amber-500/20 text-amber-500 border border-amber-500/20' 
+                      : planLabel.toLowerCase() === 'enterprise'
+                        ? 'accent-gradient text-white shadow-lg shadow-purple-500/20'
+                        : 'bg-slate-500/10 text-slate-500 border border-slate-500/20'
+                  }`}>
+                    {planLabel}
+                  </span>
+                </div>
+              </div>
             </div>
           </motion.div>
         )}
